@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BOOKSY — Event Seat Holds &amp; Bookings</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar" id="topbar" hidden>
+      <div class="topbar-inner">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">BK</span>
+          <div>
+            <div class="brand-name">BOOKSY</div>
+            <div class="brand-sub">Atomic Seat Reservations</div>
+          </div>
+        </div>
+
+        <nav class="nav-tabs" aria-label="Main navigation">
+          <button type="button" class="nav-tab active" data-view="events" id="tab-events">Browse Events</button>
+          <button type="button" class="nav-tab" data-view="bookings" id="tab-bookings">
+            My Bookings
+            <span class="badge-pill" id="active-holds-badge" hidden>0</span>
+          </button>
+        </nav>
+
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-primary" id="btn-open-create">+ Create Event</button>
+          <div class="user-pill" id="user-pill">
+            <span class="user-name" id="user-name"></span>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-logout">Log out</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Auth Gate View -->
+      <section id="auth-view" class="auth-shell" aria-label="Sign in or create an account">
+        <div class="auth-card card">
+          <div class="auth-header">
+            <div class="brand-mark lg" aria-hidden="true">BK</div>
+            <h1>BOOKSY</h1>
+            <p class="muted">Reserve event seats with live availability, timed holds, and idempotent booking confirmation.</p>
+          </div>
+
+          <div class="segmented" role="tablist" aria-label="Authentication mode">
+            <button type="button" class="seg-btn active" role="tab" aria-selected="true" id="auth-tab-login">Log in</button>
+            <button type="button" class="seg-btn" role="tab" aria-selected="false" id="auth-tab-signup">Sign up</button>
+          </div>
+
+          <form id="auth-form" novalidate>
+            <div class="field" id="field-name" hidden>
+              <label for="auth-name">Full name</label>
+              <input id="auth-name" type="text" autocomplete="name" placeholder="Alex Rivera" minlength="2" maxlength="80">
+            </div>
+
+            <div class="field">
+              <label for="auth-email">Email</label>
+              <input id="auth-email" type="email" autocomplete="email" required placeholder="you@example.com">
+            </div>
+
+            <div class="field">
+              <label for="auth-password">Password</label>
+              <input id="auth-password" type="password" autocomplete="current-password" required minlength="6" placeholder="Minimum 6 characters">
+            </div>
+
+            <div id="auth-error" class="alert alert-error" role="alert" hidden></div>
+
+            <button type="submit" class="btn btn-primary btn-block" id="auth-submit">Log in</button>
+          </form>
+
+          <div class="auth-demo-box">
+            <div class="small muted">Demo organiser account (or sign up your own):</div>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-fill-demo">Use demo organiser credentials</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Events View -->
+      <section id="events-view" hidden>
+        <div class="section-header">
+          <div>
+            <h1>Live Events</h1>
+            <p class="muted">Browse events, inspect real-time seat inventory, and place a timed seat hold.</p>
+          </div>
+          <div class="live-indicator" aria-live="polite">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span id="live-sync-label">Live inventory sync</span>
+          </div>
+        </div>
+
+        <div id="events-empty" class="empty-state card" hidden>
+          <h2>No events yet</h2>
+          <p class="muted">Create the first event as an organiser to open seat reservations.</p>
+          <button type="button" class="btn btn-primary" id="btn-empty-create">+ Create Event</button>
+        </div>
+
+        <div id="events-grid" class="events-grid"></div>
+      </section>
+
+      <!-- My Bookings View -->
+      <section id="bookings-view" hidden>
+        <div class="section-header">
+          <div>
+            <h1>My Bookings &amp; Holds</h1>
+            <p class="muted">Confirm active holds before their timer expires, or cancel holds and bookings to release seats.</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-refresh-bookings">Refresh</button>
+        </div>
+
+        <div id="bookings-empty" class="empty-state card" hidden>
+          <h2>No holds or bookings yet</h2>
+          <p class="muted">Head over to Browse Events to hold seats for an upcoming event.</p>
+          <button type="button" class="btn btn-primary" id="btn-go-events">Browse Events</button>
+        </div>
+
+        <div id="bookings-sections" class="bookings-stack"></div>
+      </section>
+    </main>
+
+    <!-- Create Event Modal -->
+    <div id="create-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="create-modal-title" hidden>
+      <div class="modal-card card">
+        <div class="modal-header">
+          <h2 id="create-modal-title">Create Event</h2>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-close-create" aria-label="Close modal">✕</button>
+        </div>
+        <form id="create-event-form" novalidate>
+          <div class="field">
+            <label for="ev-title">Event title</label>
+            <input id="ev-title" type="text" required minlength="2" maxlength="120" placeholder="Distributed Systems Meetup">
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="ev-venue">Venue</label>
+              <input id="ev-venue" type="text" maxlength="120" placeholder="Auditorium 2">
+            </div>
+            <div class="field">
+              <label for="ev-starts">Starts at</label>
+              <input id="ev-starts" type="datetime-local">
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="ev-capacity">Seat capacity</label>
+              <input id="ev-capacity" type="number" min="1" max="1000000" value="20" required>
+            </div>
+            <div class="field">
+              <label for="ev-ttl">Hold TTL (seconds)</label>
+              <input id="ev-ttl" type="number" min="2" max="3600" value="120" required>
+            </div>
+          </div>
+          <div class="field">
+            <label for="ev-desc">Description</label>
+            <textarea id="ev-desc" rows="2" maxlength="500" placeholder="Optional details for attendees"></textarea>
+          </div>
+          <div id="create-event-error" class="alert alert-error" role="alert" hidden></div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-ghost" id="btn-cancel-create">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="btn-submit-create">Publish Event</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Toast Region -->
+    <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
